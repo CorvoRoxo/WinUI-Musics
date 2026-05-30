@@ -9,6 +9,7 @@
     mc:Ignorable="d"
     xmlns:sysIo="using:System.IO"
     xmlns:customs="using:WinUI.Customs"
+    xmlns:classes="using:WinUI.Classes"
     
     Title="Miau">
 
@@ -16,20 +17,43 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <StackPanel Orientation="Vertical" Spacing="4">
-        <Button Content="Open a file" Click="GetMultipleMusicFiles"/>
+    <Grid ColumnSpacing="2" Padding="5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Music List -->
+        <Grid RowSpacing="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <Button Content="Select music files" Click="GetMultipleMusicItems"/>
 
-        <ItemsView x:Name="PickedMusicFilesListContainer" ItemsSource="{x:Bind PickedMusicFiles}"
-                   Height="500"
-                   SelectionMode="None"
-                   >
-            <ItemsView.ItemTemplate>
-                <DataTemplate x:DataType="sysIo:FileInfo">
-                    <ItemContainer>
-                        <customs:MusicFile FileInfo="{x:Bind}" MusicToggled="MusicFile_MusicToggled"/>
-                    </ItemContainer>
-                </DataTemplate>
-            </ItemsView.ItemTemplate>
-        </ItemsView>
-    </StackPanel>
+            <ItemsView x:Name="PickedMusicFilesListContainer"
+                       ItemsSource="{x:Bind MusicController.MusicsList}"
+                       SelectionMode="None"
+                       ScrollViewer.VerticalScrollMode="Enabled"
+                       ScrollViewer.VerticalScrollBarVisibility="Visible"
+                       Padding="0, 12"
+                       Grid.Row="1">
+
+                <ItemsView.ItemTemplate>
+                    <DataTemplate x:DataType="classes:MusicGeneralInfo">
+                        <ItemContainer>
+                            <customs:MusicItem MusicInfo="{x:Bind}"/>
+                        </ItemContainer>
+                    </DataTemplate>
+                </ItemsView.ItemTemplate>
+            </ItemsView>
+        </Grid>
+
+        <!-- Current Music Preview -->
+        <customs:MusicPreview x:Name="MusicPreviewView"
+                              MusicController="{x:Bind MusicController}"
+                              Width="500"
+                              Grid.Column="1"/>
+    </Grid>
 </Window>

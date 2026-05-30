@@ -19,6 +19,8 @@ using System.Collections.ObjectModel;
 using Windows.Media.Playback;
 using Windows.Media.Core;
 using WinUI.Customs;
+using WinUI.Classes;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -30,61 +32,36 @@ namespace WinUI
     /// </summary>
     public sealed partial class MainWindow : Window
     {
-        public ObservableCollection<FileInfo> PickedMusicFiles { get; set; } = [];
-
-        public MediaPlayer MainMediaPlayer { get; set; } = new();
+        public MusicController MusicController { get; } = new();
 
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        private async void GetMultipleMusicFiles(object sender, RoutedEventArgs e)
+        private async void GetMultipleMusicItems(object sender, RoutedEventArgs e)
         {
             if (sender is not Button Button)
                 return;
 
             var Picker = new FileOpenPicker(Button.XamlRoot.ContentIslandEnvironment.AppWindowId);
             Picker.CommitButtonText = "Select musics files";
-            Picker.FileTypeFilter.Add(".mp3");
-            Picker.FileTypeFilter.Add(".aac");
-            Picker.FileTypeFilter.Add(".ogg");
+            
             Picker.SuggestedStartLocation = PickerLocationId.MusicLibrary;
 
             var Files = await Picker.PickMultipleFilesAsync();
 
             if (Files.Count == 0)
-            {
                 return;
-            }
 
-            foreach (var File in Files)
+            foreach (PickFileResult? File in Files)
             {
-                FileInfo PickedFileInfo = new FileInfo(File.Path);
-                if (PickedMusicFiles.Any(Item => Item.FullName == PickedFileInfo.FullName))
+                MusicGeneralInfo MusicItemInfo = new(File.Path, MusicController);
+                if (MusicController.MusicsList.Any(x => x.FileUri == MusicItemInfo.FileUri))
                     continue;
 
-                PickedMusicFiles.Add(PickedFileInfo);
+                MusicController.AddMusic(MusicItemInfo);
             }
-        }
-
-        private void MusicFile_MusicToggled(object sender, MusicToggledEventArgs e)
-        {
-            MusicFile MusicFile = sender as MusicFile;
-            Uri MusicUri = MusicFile.FileUri;
-            MediaSource? CurrentMusicPlaying = MainMediaPlayer.Source as MediaSource;
-            
-            if (CurrentMusicPlaying != null && CurrentMusicPlaying.Uri == MusicUri)
-            {
-                if (MainMediaPlayer.CurrentState == MediaPlayerState.Playing)
-                    MainMediaPlayer.Pause();
-                else
-                    MainMediaPlayer.Play();
-                return;
-            }
-
-            MainMediaPlayer.Source = MediaSource.CreateFromUri(MusicUri);
-            MainMediaPlayer.Play();
         }
     }
 }

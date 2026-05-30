@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="WinUI.Customs.MusicPreview"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:WinUI.Customs"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" x:Key="Title">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="HorizontalTextAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border BorderThickness="0, 0, 0, 5"
+                BorderBrush="#15FFFFFF"
+                Margin="0, 5">
+            <StackPanel>
+                <!-- Header -->
+                <TextBlock Style="{StaticResource Title}">
+                    <Run Text="Now Playing"
+                          Foreground="#8AFFFFFF"/>
+    
+                    <LineBreak/>
+    
+                    <Run Text="{x:Bind MusicController.CurrentMusicInfo.Title, Mode=OneWay, FallbackValue='None'}"
+                        FontSize="28"
+                        FontWeight="SemiBold"/>       
+                </TextBlock>
+
+                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0, 6" HorizontalAlignment="Center">
+                    <Button Click="PreviousMusic_ButtonClick">
+                        <Button.Content>
+                            <SymbolIcon Symbol="Previous"/>
+                        </Button.Content>
+                    </Button>
+
+                    <Button Click="ToggleMusic_ButtonClick">
+                        <Button.Content>
+                            <SymbolIcon x:Name="MusicStateSymbol" Symbol="Pause"/>
+                        </Button.Content>
+                    </Button>
+
+                    <Button Click="NextMusic_ButtonClick">
+                        <Button.Content>
+                            <SymbolIcon Symbol="Next"/>
+                        </Button.Content>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        
+        <StackPanel Grid.Row="1">
+            <TextBlock FontSize="14">
+                <Run Text="Destiny: "/>
+                <Run Text="{x:Bind MusicController.CurrentMusicInfo.FileInfo, Mode=OneWay}"
+                     Foreground="#7AFFFFFF"/>
+                
+                <LineBreak />
+                
+                <Run Text="By: "/>
+                <Run Text="{x:Bind MusicController.CurrentMusicInfo.Artist, Mode=OneWay}"/>
+                
+                <LineBreak />
+                <Run Text="Album: "/>
+                <Run Text="{x:Bind MusicController.CurrentMusicInfo.Album}"/>
+            </TextBlock>
+        </StackPanel>
+    </Grid>
+</UserControl>
