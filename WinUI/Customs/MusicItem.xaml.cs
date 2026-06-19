@@ -33,8 +33,33 @@ public sealed partial class MusicItem : UserControl
     }
 
     /* Methods */
-    private async void ToggleMusic_ButtonClick(object sender, RoutedEventArgs e)
-        => this.MusicInfo.MusicController.ToggleMusic(this.MusicInfo);
+
+    private void MusicItem_Tapped(object sender, TappedRoutedEventArgs e)
+        => this.MusicInfo.MusicController?.ToggleMusic(this.MusicInfo);
+
+    private void MusicItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        ControlsPopup.IsOpen = false;
+
+        Point MousePosition = e.GetPosition(sender as UIElement);
+        ControlsPopup.HorizontalOffset = MousePosition.X - 20;
+        ControlsPopup.VerticalOffset = MousePosition.Y - 20;
+
+        ControlsPopup.IsOpen = true;
+    }
+
+    private void CloseControlsPopup_ButtonClick(object sender, RoutedEventArgs e)
+        => ControlsPopup.IsOpen = false;
+
+    private void Delete_ButtonClick(object sender, RoutedEventArgs e)
+    {
+        this.MusicInfo.Delete();
+
+        if (this.Parent is not Panel Panel)
+            return;
+
+        Panel.Children.Remove(this);
+    }
 
     private void MusicControllerPlaybackStateChanged(MediaPlaybackSession Sender, object Args)
     {
@@ -42,16 +67,21 @@ public sealed partial class MusicItem : UserControl
         {
             if (this.MusicInfo.MusicController.CurrentMusicInfo != this.MusicInfo)
             {
-                this.StateSymbol.Symbol = Symbol.Play;
+                VisualStateManager.GoToState(this, "NormalState", true);
                 return;
             }
 
-            this.StateSymbol.Symbol = Sender.PlaybackState switch
+            switch (Sender.PlaybackState)
             {
-                MediaPlaybackState.Playing => Symbol.Pause,
-                MediaPlaybackState.Paused => Symbol.Play,
-                _ => Symbol.Play
-            };
+                case MediaPlaybackState.Playing:
+                    VisualStateManager.GoToState(this, "CurrentlyPlaying", true);
+                    break;
+
+                case MediaPlaybackState.Paused:
+                    VisualStateManager.GoToState(this, "CurrentlyPaused", true);
+                    break;
+            }
+            //Debug.WriteLine($"Current State: {VisualStateManager.get}");
         });
     }
 

@@ -25,18 +25,19 @@ namespace WinUI.Classes
 
         [ObservableProperty]
         public partial MusicGeneralInfo? CurrentMusicInfo { get; set; } = null;
+  
+        public TimeSpan? CurrentPlaybackSessionPosition => MediaPlayer.PlaybackSession.Position;
 
         public void AddMusic(MusicGeneralInfo MusicInfo)
         {
             MusicsList.Add(MusicInfo);
             PlaybackList.Items.Add(MusicInfo.PlaybackItem);
+            
+            MusicInfo.Deleted += OnMusicDeleted;
         }
         
         public void RemoveMusic(MusicGeneralInfo MusicInfo)
-        {
-            MusicsList.Remove(MusicInfo);
-            PlaybackList.Items.Remove(MusicInfo.PlaybackItem);
-        }
+            => MusicInfo.Delete();
 
         public void PlayNext()
         {
@@ -85,11 +86,21 @@ namespace WinUI.Classes
             MediaPlayer.Pause();
         }
 
-        public void ToggleMusic(MusicGeneralInfo MusicFileInfo)
+        public void StopMusic()
         {
-            if (MusicFileInfo != CurrentMusicInfo)
+            if (MediaPlayer.PlaybackSession.PlaybackState != MediaPlaybackState.Playing)
+                return;
+
+            MediaPlayer.Pause();
+            MediaPlayer.PlaybackSession.Position = TimeSpan.Zero;
+            CurrentMusicInfo = null;
+        }
+
+        public void ToggleMusic(MusicGeneralInfo MusicInfo)
+        {
+            if (MusicInfo != CurrentMusicInfo)
             {
-                PlayMusic(MusicFileInfo);
+                PlayMusic(MusicInfo);
                 return;
             }
 
@@ -105,6 +116,20 @@ namespace WinUI.Classes
             }
 
             Debug.WriteLine($"MediaPlayer State: {MediaPlayer.PlaybackSession.PlaybackState}");
+        }
+
+        private void OnMusicDeleted(object? sender, EventArgs e)
+        {
+            if (sender is not MusicGeneralInfo MusicInfo)
+                return;
+
+            MusicsList.Remove(MusicInfo);
+            PlaybackList.Items.Remove(MusicInfo.PlaybackItem);
+
+            if (CurrentMusicInfo == MusicInfo)
+                this.StopMusic();
+
+            Debug.WriteLine($"Music deleted from MusicController :O");
         }
     }
 }
