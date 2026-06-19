@@ -6,6 +6,7 @@
     xmlns:local="using:WinUI.Customs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:communityToolKit="using:CommunityToolkit.WinUI.Media"
     mc:Ignorable="d">
     <UserControl.Resources>
         <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" x:Key="Title">
@@ -17,26 +18,44 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border BorderThickness="0, 0, 0, 5"
-                BorderBrush="#15FFFFFF"
-                Margin="0, 5">
-            <StackPanel>
-                <!-- Header -->
-                <TextBlock Style="{StaticResource Title}">
-                    <Run Text="Now Playing"
-                          Foreground="#8AFFFFFF"/>
-    
-                    <LineBreak/>
-    
-                    <Run Text="{x:Bind MusicController.CurrentMusicInfo.Title, Mode=OneWay, FallbackValue='None'}"
-                        FontSize="28"
-                        FontWeight="SemiBold"/>       
-                </TextBlock>
+        <StackPanel>
+            <Slider x:Name="CurrentMusicPositionSlider"
+                    Maximum="{x:Bind MusicController.CurrentMusicInfo.DurationTimeSpan.TotalSeconds, Mode=OneWay}"
+                    Grid.Column="1"/>
+            <Grid>
+                <!-- Media Title -->
+                <ScrollViewer x:Name="TitleScrollViwer"
+                              Width="400"
+                              HorizontalScrollMode="Enabled"
+                              HorizontalScrollBarVisibility="Auto">
+                    <TextBlock Style="{StaticResource Title}"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center">
+                        <Run Text="{x:Bind MusicController.CurrentMusicInfo.Title, Mode=OneWay, FallbackValue='None'}"
+                             FontSize="28"
+                             FontWeight="SemiBold"/>
+                    </TextBlock>
+                </ScrollViewer>
+                
+                <!-- Volume Slider -->
+                <Slider Maximum="100"
+                        Value="100"
+                        Orientation="Vertical"
+                        HorizontalAlignment="Right"
+                        TickFrequency="25"
+                        TickPlacement="Outside"
+                        SnapsTo="StepValues"/>
 
-                <StackPanel Orientation="Horizontal" Spacing="5" Margin="0, 6" HorizontalAlignment="Center">
+                <!-- Controllers & Info -->
+                <StackPanel Orientation="Horizontal"
+                            Spacing="5"
+                            Margin="0, 6"
+                            HorizontalAlignment="Left">
+                    <!-- Media Controller Buttons-->
                     <Button Click="PreviousMusic_ButtonClick">
                         <Button.Content>
                             <SymbolIcon Symbol="Previous"/>
@@ -54,25 +73,39 @@
                             <SymbolIcon Symbol="Next"/>
                         </Button.Content>
                     </Button>
+                    
+                    <!-- Current Time of Media -->
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center">
+                        <Run x:Name="CurrentMusicPosition" Text="--:--:--"/> 
+                        <Run Text="/"/>
+                        <Run Text="{x:Bind MusicController.CurrentMusicInfo.FormatedDuration, FallbackValue='--:--:--', Mode=OneWay}"/>
+                    </TextBlock>
                 </StackPanel>
-            </StackPanel>
-        </Border>
-        
-        <StackPanel Grid.Row="1">
+            </Grid>
+        </StackPanel>
+
+        <!-- Info Panel -->
+        <StackPanel Grid.Row="1" Visibility="Collapsed">
             <TextBlock FontSize="14">
-                <Run Text="Destiny: "/>
-                <Run Text="{x:Bind MusicController.CurrentMusicInfo.FileInfo, Mode=OneWay}"
-                     Foreground="#7AFFFFFF"/>
-                
-                <LineBreak />
-                
-                <Run Text="By: "/>
-                <Run Text="{x:Bind MusicController.CurrentMusicInfo.Artist, Mode=OneWay}"/>
-                
-                <LineBreak />
-                <Run Text="Album: "/>
-                <Run Text="{x:Bind MusicController.CurrentMusicInfo.Album}"/>
+        <Run Text="Destiny: "/>
+        <Run Text="{x:Bind MusicController.CurrentMusicInfo.FileInfo, Mode=OneWay}"
+             Foreground="#7AFFFFFF"/>
+        
+        <LineBreak />
+        
+        <Run Text="By: "/>
+        <Run Text="{x:Bind MusicController.CurrentMusicInfo.Artist, Mode=OneWay}"/>
+        
+        <LineBreak />
+        <Run Text="Album: "/>
+        <Run Text="{x:Bind MusicController.CurrentMusicInfo.Album}"/>
             </TextBlock>
         </StackPanel>
+
+        <Image
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               Grid.Row="2"/>
     </Grid>
 </UserControl>

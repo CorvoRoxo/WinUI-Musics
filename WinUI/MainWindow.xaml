@@ -10,40 +10,97 @@
     xmlns:sysIo="using:System.IO"
     xmlns:customs="using:WinUI.Customs"
     xmlns:classes="using:WinUI.Classes"
-    
+    xmlns:communityToolKitMedia="using:CommunityToolkit.WinUI.Media"
     Title="Miau">
 
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid ColumnSpacing="2" Padding="5">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-        </Grid.ColumnDefinitions>
-        
-        <!-- Music List -->
-        <Grid RowSpacing="4">
+    <Grid Padding="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top"
+                    Orientation="Horizontal"
+                    Spacing="5">
+        </StackPanel>
+
+        <!-- All Lists -->
+        <Grid ColumnSpacing="4"
+              Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            
-            <Button Content="Select music files" Click="GetMultipleMusicItems"/>
 
-            <ItemsView x:Name="PickedMusicFilesListContainer"
-                       ItemsSource="{x:Bind MusicController.MusicsList}"
+            <!-- Create Collection Button -->
+            <Button Click="CreateNewCollection_ButtonClick"
+                    HorizontalAlignment="Center">
+                <Button.Content>
+                    <StackPanel Spacing="6" Orientation="Horizontal">
+                        <FontIcon Glyph="&#xECC8;" />
+                        <TextBlock Text="Create New Collection"/>
+                    </StackPanel>
+                </Button.Content>
+            </Button>
+
+            <!-- Import Files Buttom -->
+            <Button Click="GetMultipleMusicItems"
+                    HorizontalAlignment="Center"
+                    Grid.Column="1">
+                <Button.Content>
+                    <StackPanel Spacing="6" Orientation="Horizontal">
+                        <FontIcon Glyph="&#xED25;" />
+                        <TextBlock Text="Import Files"/>
+                    </StackPanel>
+                </Button.Content>
+            </Button>
+
+            <!-- Collections List -->
+            <ItemsView ItemsSource="{x:Bind MusicCollections}"
                        SelectionMode="None"
-                       ScrollViewer.VerticalScrollMode="Enabled"
-                       ScrollViewer.VerticalScrollBarVisibility="Visible"
                        Padding="0, 12"
+                       Grid.Column="0"
                        Grid.Row="1">
+                <ItemsView.ItemTemplate>
+                    <DataTemplate x:DataType="classes:MusicCollection"> 
+                        <ItemContainer>
+                            <customs:MusicCollectionView MusicCollection="{x:Bind}"
+                                                         AllowDrop="True"
+                                                         DragOver="MusicCollection_DragOver"
+                                                         Drop="MusicCollection_Drop"
+                                                         Margin="0, 12"/>
+                        </ItemContainer>
+                    </DataTemplate>
+                </ItemsView.ItemTemplate>
+            </ItemsView>
 
+            <!-- Music Items List-->
+            <ItemsView x:Name="PickedMusicFilesListContainer"
+                       ItemsSource="{x:Bind SeparateMusics}"
+                       AllowDrop="True"
+                       Drop="PickedMusicFilesListContainer_Drop"
+                       DragOver="PickedMusicFilesListContainer_DragOver"
+                       Padding="0, 12"
+                       Grid.Column="1"
+                       Grid.Row="1">
                 <ItemsView.ItemTemplate>
                     <DataTemplate x:DataType="classes:MusicGeneralInfo">
                         <ItemContainer>
-                            <customs:MusicItem MusicInfo="{x:Bind}"/>
+                            <customs:MusicItem MusicInfo="{x:Bind}"
+                                               Background="Transparent"
+                                               CanDrag="True"
+                                               DragStarting="MusicItem_DragStarting"/>
                         </ItemContainer>
                     </DataTemplate>
                 </ItemsView.ItemTemplate>
@@ -53,7 +110,7 @@
         <!-- Current Music Preview -->
         <customs:MusicPreview x:Name="MusicPreviewView"
                               MusicController="{x:Bind MusicController}"
-                              Width="500"
-                              Grid.Column="1"/>
+                              VerticalAlignment="Bottom"
+                              Grid.Row="1"/>
     </Grid>
 </Window>
