@@ -11,7 +11,9 @@
     
     ToolTipService.ToolTip="{x:Bind MusicInfo.MediaSource.Duration, Mode=OneWay}"
     Tapped="MusicItem_Tapped"
-    RightTapped="MusicItem_RightTapped">
+    RightTapped="MusicItem_RightTapped"
+    CanDrag="True"
+    DragStarting="MusicItem_DragStarting">
     <Border x:Name="RootBorder"
             Background="Transparent"
             BorderThickness="2"

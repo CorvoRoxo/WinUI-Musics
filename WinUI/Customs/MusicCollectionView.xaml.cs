@@ -1,28 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using CommunityToolkit.Mvvm.ComponentModel;
-using System.Runtime.CompilerServices;
 using WinUI.Classes;
-using System.Collections.ObjectModel;
-using Microsoft.UI.Xaml.Documents;
 using Windows.ApplicationModel.DataTransfer;
-using System.Diagnostics;
 using Windows.System;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace WinUI.Customs;
 
@@ -53,15 +34,25 @@ public sealed partial class MusicCollectionView : UserControl
             Panel.Children.Remove(this);
     }
 
-    private void MusicItem_DragStarting(UIElement sender, DragStartingEventArgs args)
+    private void MusicCollection_DragOver(object sender, DragEventArgs e)
     {
-        if (sender is not MusicItem MusicItem || MusicItem.MusicInfo is null)
+        if (e.DataView.Properties.ContainsKey("MusicGeneralInfo"))
+            e.AcceptedOperation = DataPackageOperation.Move;
+        else
+            e.AcceptedOperation = DataPackageOperation.None;
+    }
+
+    private async void MusicCollection_Drop(object sender, DragEventArgs e)
+    {
+        if (this.MusicCollection is null)
             return;
 
-        MusicGeneralInfo MusicInfo = MusicItem.MusicInfo;
+        object? DroppedObject = null;
+        if (!e.DataView.Properties.TryGetValue("MusicGeneralInfo", out DroppedObject))
+            return;
 
-        args.Data.Properties.Add("MusicGeneralInfo", MusicInfo);
-        args.AllowedOperations = DataPackageOperation.Move;
+        if (DroppedObject is MusicGeneralInfo MusicInfo)
+            this.MusicCollection.AddMusic(MusicInfo);
     }
 
     private void TitleTextBox_KeyDown(object sender, KeyRoutedEventArgs e)

@@ -1,11 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WinUI.Classes
 {
@@ -34,18 +31,11 @@ namespace WinUI.Classes
 
         public void Delete()
         {
-            try
-            {
-                foreach (MusicGeneralInfo Music in this.Musics.ToList())
-                   Music.Delete();
+            foreach (MusicGeneralInfo Music in this.Musics.ToList())
+                Music.Delete();
 
-                Title = "";
-                Debug.WriteLine($"Collection deleted................w");
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e);
-            }
+            Title = "";
+            Debug.WriteLine($"Collection deleted................w");
         }
 
         private void OnMusicDeleted(object? sender, EventArgs e)

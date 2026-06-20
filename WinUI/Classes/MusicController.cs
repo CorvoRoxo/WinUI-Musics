@@ -1,32 +1,27 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Text;
-using System.Threading.Tasks;
-using Windows.Media.Core;
 using Windows.Media.Playback;
-using Windows.Storage.Streams;
 
 namespace WinUI.Classes
 {
+    public class NewMusicSelectedEventArgs(MusicGeneralInfo? NewMusicInfo, MusicGeneralInfo? OldMusicInfo) : EventArgs
+    {
+        public readonly MusicGeneralInfo? NewMusicInfo = NewMusicInfo;
+        public readonly MusicGeneralInfo? OldMusicInfo = OldMusicInfo;
+    }
+
     public partial class MusicController : ObservableObject
     {
+        public event EventHandler<NewMusicSelectedEventArgs>? NewMusicSelected;
+
         public ObservableCollection<MusicGeneralInfo> MusicsList { get; } = [];
         public readonly MediaPlayer MediaPlayer = new();
         public MediaPlaybackList PlaybackList { get; } = new();
 
         [ObservableProperty]
         public partial MusicGeneralInfo? CurrentMusicInfo { get; set; } = null;
-  
-        public TimeSpan? CurrentPlaybackSessionPosition => MediaPlayer.PlaybackSession.Position;
 
         public void AddMusic(MusicGeneralInfo MusicInfo)
         {
@@ -74,7 +69,10 @@ namespace WinUI.Classes
             MediaPlayer.SetUriSource(MusicGeneralInfo.FileUri);
             MediaPlayer.Play();
 
+            MusicGeneralInfo? OldMusicInfo = this.CurrentMusicInfo;
             CurrentMusicInfo = MusicGeneralInfo;
+
+            OnNewMusicSelected(OldMusicInfo);
             Debug.WriteLine($"[PlayMusic] MediaPlayer.Source: {(MediaPlayer.PlaybackSession.PlaybackState)}");
         }
 
@@ -88,12 +86,13 @@ namespace WinUI.Classes
 
         public void StopMusic()
         {
-            if (MediaPlayer.PlaybackSession.PlaybackState != MediaPlaybackState.Playing)
-                return;
-
             MediaPlayer.Pause();
             MediaPlayer.PlaybackSession.Position = TimeSpan.Zero;
+
+            MusicGeneralInfo? OldMusicInfo = this.CurrentMusicInfo;
             CurrentMusicInfo = null;
+
+            OnNewMusicSelected(OldMusicInfo);
         }
 
         public void ToggleMusic(MusicGeneralInfo MusicInfo)
@@ -131,5 +130,8 @@ namespace WinUI.Classes
 
             Debug.WriteLine($"Music deleted from MusicController :O");
         }
+
+        protected virtual void OnNewMusicSelected(MusicGeneralInfo? OldMusicInfo)
+            => this.NewMusicSelected?.Invoke(this, new(this.CurrentMusicInfo, OldMusicInfo));
     }
 }

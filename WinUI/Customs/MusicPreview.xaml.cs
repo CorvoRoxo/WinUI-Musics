@@ -1,26 +1,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Media.Imaging;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
-using System.Threading;
 using System.Threading.Tasks;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using WinUI.Classes;
 using Windows.Media.Playback;
-using Windows.Media.DialProtocol;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Windows.Storage.Streams;
+using WinUI.Classes;
 
 namespace WinUI.Customs;
 
@@ -39,11 +26,12 @@ public sealed partial class MusicPreview : UserControl
         double Velocity = 5;
         double Direction = 1;
 
+        await Task.Delay(6000);
         while (true)
         {
             await Task.Delay(50);
             if (!this.TitleScrollViwer.IsLoaded)
-                return;
+                break;
 
             if (CurrentScrollPosition >= TitleScrollViwer.ScrollableWidth)
             {
@@ -58,7 +46,10 @@ public sealed partial class MusicPreview : UserControl
 
             CurrentScrollPosition = Math.Min(CurrentScrollPosition + Velocity * Direction, TitleScrollViwer.ScrollableWidth);
             TitleScrollViwer.ScrollToHorizontalOffset(CurrentScrollPosition);
+
+            //Debug.WriteLine($"Moving Horizontal Scroll To: {CurrentScrollPosition} (meow)");
         }
+        //Debug.WriteLine("Stopped running horizontal scroll (woof woof)");
     }
 
     private void NextMusic_ButtonClick(object sender, RoutedEventArgs e)
@@ -85,21 +76,60 @@ public sealed partial class MusicPreview : UserControl
         MusicController.ToggleMusic(MusicController.CurrentMusicInfo);
     }
 
-    private void CurrentMusicPositionSlider_FocusEngaged(object sender, RangeBaseValueChangedEventArgs args)
+    private void OnPlaybackStateChanged(MediaPlaybackSession Sender, object Args)
     {
-        MediaPlayer MediaPlayer = MusicController.MediaPlayer;
-        MediaPlaybackSession PlaybackSession = MediaPlayer.PlaybackSession;
-        bool IsMusicPlaying = PlaybackSession.PlaybackState == MediaPlaybackState.Playing;
+        this.DispatcherQueue.TryEnqueue(() =>
+        {
+            this.MusicStateSymbol.Symbol = Sender.PlaybackState switch
+            {
+                MediaPlaybackState.Playing => Symbol.Pause,
+                MediaPlaybackState.Paused => Symbol.Play,
+                _ => Symbol.Play
+            };
+        });
+    }
 
-        if (sender is not Slider Slider)
-            return;
+    private void OnPlaybackPositionChanged(MediaPlaybackSession Sender, object Args)
+    {
+        this.DispatcherQueue.TryEnqueue(() =>
+        {
+            TimeSpan CurrentPosition = Sender.Position;
 
-        Debug.WriteLine($"Slider: {Slider.Value} | PlaybackSession: {PlaybackSession.Position.TotalSeconds}");
-        if ((int)PlaybackSession.Position.TotalSeconds == (int)Slider.Value)
-            return;
+            this.CurrentMusicPosition.Text = CurrentPosition.ToString(@"hh\:mm\:ss");
+            this.CurrentMusicPositionSlider.Value = CurrentPosition.TotalSeconds;
+        });
+    }
 
-        MusicController.PauseMusic();
-        MediaPlayer.PlaybackSession.Position = new(0, 0, (int)Slider.Value);
+    private async void OnNewMusicSelected(object? Sender, NewMusicSelectedEventArgs Args)
+    {
+        this.DispatcherQueue.TryEnqueue(async () =>
+        {
+            byte[] ImageBytes = Args.NewMusicInfo?.FrontCover?.Data.ToArray() ?? new byte[0];
+
+            BitmapImage FrontCoverImage = new(new Uri("ms-appx:///Assets/NoMusicPlaceholder.jpg"));
+            if (ImageBytes.Length > 0)
+                FrontCoverImage = await GetFrontCoverImageFromBytes(ImageBytes);
+
+
+            this.FrontCover.Source = FrontCoverImage;
+        });
+    }
+
+    private async Task<BitmapImage> GetFrontCoverImageFromBytes(byte[] ImageBytes)
+    {
+        if (ImageBytes is null || ImageBytes.Length == 0)
+            return new();
+
+        BitmapImage BitmapImage = new();
+        using (InMemoryRandomAccessStream Stream = new())
+        {
+            await Stream.WriteAsync(ImageBytes.AsBuffer());
+            Stream.Seek(0);
+
+            await BitmapImage.SetSourceAsync(Stream);
+        }
+
+        return BitmapImage;
     }
 
     /* Dependency Properties */
@@ -114,41 +144,24 @@ public sealed partial class MusicPreview : UserControl
         get => (MusicController)GetValue(MusicControllerProperty);
         set
         {
-            SetValue(MusicControllerProperty, value);
+            MusicController? OldMusicController = this.MusicController;
+            MediaPlaybackSession? OldPlaybackSession = OldMusicController?.MediaPlayer.PlaybackSession;
             MediaPlaybackSession NewPlaybackSession = value.MediaPlayer.PlaybackSession;
 
-            NewPlaybackSession.PlaybackStateChanged += (sender, args) =>
+            SetValue(MusicControllerProperty, value);
+            value.NewMusicSelected += OnNewMusicSelected;
+
+            NewPlaybackSession.PlaybackStateChanged += OnPlaybackStateChanged;
+            NewPlaybackSession.PositionChanged += OnPlaybackPositionChanged;
+
+            if (OldMusicController is not null)
+                OldMusicController.NewMusicSelected -= OnNewMusicSelected;
+
+            if (OldPlaybackSession is not null)
             {
-                MediaPlaybackState PlaybackState = sender.PlaybackState;
-
-                this.DispatcherQueue.TryEnqueue(() =>
-                {
-                    this.MusicStateSymbol.Symbol = PlaybackState switch
-                    {
-                        MediaPlaybackState.Playing => Symbol.Pause,
-                        MediaPlaybackState.Paused => Symbol.Play,
-                        _ => Symbol.Play
-                    };
-
-                    /*this.MediaPlayerStatusTitle.Text = PlaybackState switch
-                    {
-                        MediaPlaybackState.Paused => "Paused...",
-                        MediaPlaybackState.Playing => "Now Playing",
-                        MediaPlaybackState.Opening => "Opening...",
-                        _ => "? :P"
-                    };*/
-                });
-            };
-
-            NewPlaybackSession.PositionChanged += (sender, args) =>
-            {
-                TimeSpan CurrentPosition = sender.Position;
-                this.DispatcherQueue.TryEnqueue(() =>
-                {
-                    this.CurrentMusicPosition.Text = CurrentPosition.ToString(@"hh\:mm\:ss");
-                    this.CurrentMusicPositionSlider.Value = CurrentPosition.TotalSeconds;
-                });
-            };
+                OldPlaybackSession.PlaybackStateChanged -= OnPlaybackStateChanged;
+                OldPlaybackSession.PositionChanged -= OnPlaybackPositionChanged;
+            }
         }
     }
 }

@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using TagLib;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 
@@ -24,6 +23,7 @@ namespace WinUI.Classes
         public string FormatedDuration { get; private set; }
         public string Artist { get; private set; } = string.Empty;
         public string Album { get; private set; } = string.Empty;
+        public IPicture? FrontCover { get; private set; }
 
         /* Events */
         public event EventHandler? Deleted;
@@ -48,9 +48,13 @@ namespace WinUI.Classes
             this.FormatedDuration = DurationTimeSpan.ToString(@"hh\:mm\:ss");
             this.Artist = Media.Tag.FirstPerformer ?? "Unknown Artist";
             this.Album = Media.Tag.Album ?? "Unknown Album";
+            this.FrontCover = GetFrontCover();
 
             Debug.WriteLine($"New MusicInfo created: '{this.Title}'");
         }
+
+        public IPicture? GetFrontCover()
+            => this.Media.Tag.Pictures.FirstOrDefault(Picture => Picture.Type == PictureType.FrontCover);
 
         public void ChangeParent(IList<MusicGeneralInfo> NewParent)
         {
@@ -63,22 +67,15 @@ namespace WinUI.Classes
 
         public void Delete()
         {
-            try
-            {
-                Debug.WriteLine($"Deleting {this.Title}'s MusicInfo... :p");
+            Debug.WriteLine($"Deleting {this.Title}'s MusicInfo... :p");
 
-                this.Title = string.Empty;
-                this.DurationTimeSpan = TimeSpan.Zero;
-                this.FormatedDuration = string.Empty;
-                this.Artist = string.Empty;
-                this.Album = string.Empty;
+            this.Title = string.Empty;
+            this.DurationTimeSpan = TimeSpan.Zero;
+            this.FormatedDuration = string.Empty;
+            this.Artist = string.Empty;
+            this.Album = string.Empty;
 
-                OnDeleted(EventArgs.Empty);
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine($"Error trying to remove MusicInfo;\n{e}");
-            }
+            OnDeleted(EventArgs.Empty);
         }
 
         protected virtual void OnDeleted(EventArgs e)

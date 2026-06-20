@@ -27,21 +27,33 @@
                     Maximum="{x:Bind MusicController.CurrentMusicInfo.DurationTimeSpan.TotalSeconds, Mode=OneWay}"
                     Grid.Column="1"/>
             <Grid>
-                <!-- Media Title -->
-                <ScrollViewer x:Name="TitleScrollViwer"
-                              Width="400"
-                              HorizontalScrollMode="Enabled"
-                              HorizontalScrollBarVisibility="Auto">
-                    <TextBlock Style="{StaticResource Title}"
-                               TextAlignment="Center"
-                               HorizontalAlignment="Center">
-                        <Run Text="{x:Bind MusicController.CurrentMusicInfo.Title, Mode=OneWay, FallbackValue='None'}"
-                             FontSize="28"
-                             FontWeight="SemiBold"/>
-                    </TextBlock>
-                </ScrollViewer>
-                
-                <!-- Volume Slider -->
+                <Grid HorizontalAlignment="Center"
+                      ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image x:Name="FrontCover" Height="100" Stretch="Fill"/>
+
+                    <StackPanel Grid.Column="1">
+                        <!-- Media Title -->
+                        <ScrollViewer x:Name="TitleScrollViwer"
+                                MaxWidth="400"
+                                HorizontalScrollMode="Enabled"
+                                HorizontalScrollBarVisibility="Hidden">
+                            <TextBlock Text="{x:Bind MusicController.CurrentMusicInfo.Title, Mode=OneWay, FallbackValue='None'}"
+                                       FontSize="26" FontWeight="ExtraBlack"/>
+                        </ScrollViewer>
+
+                        <!-- Media Artist -->
+                        <TextBlock Text="{x:Bind MusicController.CurrentMusicInfo.Artist, Mode=OneWay, FallbackValue='Ghost Artist... OoooooOOOoooOOoooOOoo'}"
+                                   Foreground="#A6FFFFFF"
+                                   FontSize="18" FontWeight="ExtraBold"/>
+                    </StackPanel>
+                 </Grid>
+
+                    <!-- Volume Slider -->
                 <Slider Maximum="100"
                         Value="100"
                         Orientation="Vertical"

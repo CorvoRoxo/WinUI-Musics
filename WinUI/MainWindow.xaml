@@ -54,31 +54,39 @@
                 </Button.Content>
             </Button>
 
-            <!-- Import Files Buttom -->
-            <Button Click="GetMultipleMusicItems"
-                    HorizontalAlignment="Center"
-                    Grid.Column="1">
-                <Button.Content>
-                    <StackPanel Spacing="6" Orientation="Horizontal">
-                        <FontIcon Glyph="&#xED25;" />
-                        <TextBlock Text="Import Files"/>
-                    </StackPanel>
-                </Button.Content>
-            </Button>
+            <Grid Grid.Column="1">
+                <!-- Import Files Buttom -->
+                <Button Click="GetMultipleMusicItems"
+                        HorizontalAlignment="Center">
+                    <Button.Content>
+                        <StackPanel Spacing="6" Orientation="Horizontal">
+                            <FontIcon Glyph="&#xED25;" />
+                            <TextBlock Text="Import Files"/>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+
+                <Button Click="DeleteAllMusics_ButtonClick"
+                        Background="IndianRed"
+                        HorizontalAlignment="Right">
+                    <Button.Content>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <SymbolIcon Symbol="Delete" Foreground="Wheat" />
+                            <TextBlock Text="Delete All Musics" Foreground="Wheat"/>
+                        </StackPanel>
+                    </Button.Content>
+                </Button>
+            </Grid>
 
             <!-- Collections List -->
             <ItemsView ItemsSource="{x:Bind MusicCollections}"
                        SelectionMode="None"
                        Padding="0, 12"
-                       Grid.Column="0"
-                       Grid.Row="1">
+                       Grid.Column="0" Grid.Row="1">
                 <ItemsView.ItemTemplate>
                     <DataTemplate x:DataType="classes:MusicCollection"> 
                         <ItemContainer>
                             <customs:MusicCollectionView MusicCollection="{x:Bind}"
-                                                         AllowDrop="True"
-                                                         DragOver="MusicCollection_DragOver"
-                                                         Drop="MusicCollection_Drop"
                                                          Margin="0, 12"/>
                         </ItemContainer>
                     </DataTemplate>
@@ -86,21 +94,18 @@
             </ItemsView>
 
             <!-- Music Items List-->
-            <ItemsView x:Name="PickedMusicFilesListContainer"
-                       ItemsSource="{x:Bind SeparateMusics}"
-                       AllowDrop="True"
-                       Drop="PickedMusicFilesListContainer_Drop"
-                       DragOver="PickedMusicFilesListContainer_DragOver"
+            <ItemsView ItemsSource="{x:Bind SeparateMusics}"
+                       SelectionMode="None"
                        Padding="0, 12"
-                       Grid.Column="1"
-                       Grid.Row="1">
+                       AllowDrop="True"
+                       Drop="SeparateMusics_Drop"
+                       DragOver="SeparateMusics_DragOver"
+                       Grid.Column="1" Grid.Row="1">
                 <ItemsView.ItemTemplate>
                     <DataTemplate x:DataType="classes:MusicGeneralInfo">
                         <ItemContainer>
                             <customs:MusicItem MusicInfo="{x:Bind}"
-                                               Background="Transparent"
-                                               CanDrag="True"
-                                               DragStarting="MusicItem_DragStarting"/>
+                                               Background="Transparent" />
                         </ItemContainer>
                     </DataTemplate>
                 </ItemsView.ItemTemplate>

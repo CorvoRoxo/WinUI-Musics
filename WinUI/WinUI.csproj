@@ -18,6 +18,10 @@
     <Compile Remove="Classes\MusicFileInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Remove="Assets\NoMusicPlaceholder.jpg.kra" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Assets\NoMusicPlaceholder.jpg.kra" />
     <None Remove="Customs\MusicPreview.xaml" />
   </ItemGroup>
 
@@ -50,6 +54,11 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="Plugin.MediaManager" Version="1.2.2" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="Assets\NoMusicPlaceholder.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Page Update="Customs\MusicCollectionView.xaml">
