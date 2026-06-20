@@ -1,27 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using CommunityToolkit.Mvvm.ComponentModel;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 using Windows.Media.Playback;
-using Windows.Media.Core;
 using WinUI.Classes;
-using System.Threading.Tasks;
-using System.Threading;
-using System.Diagnostics;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace WinUI.Customs;
 
@@ -30,10 +13,10 @@ public sealed partial class MusicItem : UserControl
     public MusicItem()
     {
         InitializeComponent();
+        VisualStateManager.GoToState(this, "NormalState", true);
     }
 
     /* Methods */
-
     private void MusicItem_Tapped(object sender, TappedRoutedEventArgs e)
         => this.MusicInfo.MusicController?.ToggleMusic(this.MusicInfo);
 
@@ -61,28 +44,43 @@ public sealed partial class MusicItem : UserControl
         Panel.Children.Remove(this);
     }
 
-    private void MusicControllerPlaybackStateChanged(MediaPlaybackSession Sender, object Args)
+    private void MusicItem_DragStarting(UIElement sender, DragStartingEventArgs args)
     {
-        this.DispatcherQueue.TryEnqueue(() =>
+        if (this.MusicInfo is null)
+            return;
+
+        args.Data.Properties.Add("MusicGeneralInfo", this.MusicInfo);
+        args.Data.RequestedOperation = DataPackageOperation.Move;
+    }
+
+    private void OnMusicControllerPlaybackStateChanged(MediaPlaybackSession Sender, object Args)
+        => this.DispatcherQueue.TryEnqueue(UpdatePlaybackStateUI);
+
+    private void UpdatePlaybackStateUI()
+    {
+        if (this.MusicInfo is null)
+            return;
+
+        if (this.MusicInfo.MusicController.CurrentMusicInfo != this.MusicInfo)
         {
-            if (this.MusicInfo.MusicController.CurrentMusicInfo != this.MusicInfo)
-            {
+            VisualStateManager.GoToState(this, "NormalState", true);
+            return;
+        }
+
+        switch (this.MusicInfo.MusicController.MediaPlayer.PlaybackSession.PlaybackState)
+        {
+            case MediaPlaybackState.Playing:
+                VisualStateManager.GoToState(this, "CurrentlyPlaying", true);
+                break;
+
+            case MediaPlaybackState.Paused:
+                VisualStateManager.GoToState(this, "CurrentlyPaused", true);
+                break;
+
+            default:
                 VisualStateManager.GoToState(this, "NormalState", true);
-                return;
-            }
-
-            switch (Sender.PlaybackState)
-            {
-                case MediaPlaybackState.Playing:
-                    VisualStateManager.GoToState(this, "CurrentlyPlaying", true);
-                    break;
-
-                case MediaPlaybackState.Paused:
-                    VisualStateManager.GoToState(this, "CurrentlyPaused", true);
-                    break;
-            }
-            //Debug.WriteLine($"Current State: {VisualStateManager.get}");
-        });
+                break;
+        }
     }
 
     /* Dependency properties */
@@ -97,13 +95,15 @@ public sealed partial class MusicItem : UserControl
         get => (MusicGeneralInfo)GetValue(MusicInfoProperty);
         set
         {
+            var OlderMusicinfo = this.MusicInfo;
+
             SetValue(MusicInfoProperty, value);
+            UpdatePlaybackStateUI();
 
-            MediaPlayer OldMediaPlayer = this.MusicInfo.MusicController.MediaPlayer;
-            MediaPlayer NewMediaPlayer = value.MusicController.MediaPlayer;
+            value.MusicController.MediaPlayer.PlaybackSession.PlaybackStateChanged += OnMusicControllerPlaybackStateChanged;
 
-            NewMediaPlayer.PlaybackSession.PlaybackStateChanged += MusicControllerPlaybackStateChanged;
-            //OldMediaPlayer.PlaybackSession.PlaybackStateChanged -= MusicControllerPlaybackStateChanged;
+            if (OlderMusicinfo is not null)
+                OlderMusicinfo.MusicController.MediaPlayer.PlaybackSession.PlaybackStateChanged -= OnMusicControllerPlaybackStateChanged;
         }
     }
 }

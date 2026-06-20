@@ -8,7 +8,11 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:classes="using:WinUI.Classes"
     xmlns:customs="using:WinUI.Customs"
-    mc:Ignorable="d">
+    mc:Ignorable="d"
+    
+    AllowDrop="True"
+    Drop="MusicCollection_Drop"
+    DragOver="MusicCollection_DragOver">
     <UserControl.Resources>
         <Style TargetType="TextBox">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -44,10 +48,10 @@
         <TextBox Text="{x:Bind MusicCollection.Title, Mode=TwoWay}"
                  FontSize="24"
                  FontWeight="SemiBold"
-                 VerticalAlignment="Center"
                  TextAlignment="Left"
-                 Grid.Column="1"
-                 KeyDown="TitleTextBox_KeyDown"/>
+                 VerticalAlignment="Center"
+                 KeyDown="TitleTextBox_KeyDown"
+                 Grid.Column="1" />
 
         <!-- Delete Button -->
         <Button Click="DeleteCollection_ButtonClick" Padding="4" HorizontalAlignment="Right" Grid.Column="2">
@@ -62,15 +66,13 @@
                    SelectionMode="None"
                    Padding="0, 0"
                    Margin="0, 0, 0, 0"
-                   Grid.Row="1"
-                   Grid.Column="1">
+                   Grid.Row="1" Grid.Column="1">
             <ItemsView.ItemTemplate>
                 <DataTemplate x:DataType="classes:MusicGeneralInfo">
                     <ItemContainer>
                         <Border>
-                            <customs:MusicItem MusicInfo="{x:Bind}"
-                                               CanDrag="True"
-                                               DragStarting="MusicItem_DragStarting"/>
+                            <customs:MusicItem MusicInfo="{x:Bind}" 
+                                               Background="Transparent"/>
                         </Border>
                     </ItemContainer>
                 </DataTemplate>
